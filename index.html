@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RO Monster & Loot Tracker - ระบบบันทึกข้อมูลมอนสเตอร์และราคาขยะ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts: Prompt & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
+                    },
+                    colors: {
+                        gaming: {
+                            bg: '#0b0f19',
+                            card: '#131b2c',
+                            cardHover: '#1a253b',
+                            border: '#23304c',
+                            accent: '#3b82f6',
+                            gold: '#f59e0b',
+                            goldLight: '#fbbf24'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.06), transparent 25%);
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #23304c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+        .glass-panel {
+            background: rgba(19, 27, 44, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #23304c;
+        }
+        .modal-enter {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200 pb-16">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 glass-panel border-x-0 border-t-0 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 border border-blue-400/30">
+                        <i class="fa-solid fa-dragon text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-amber-200 bg-clip-text text-transparent tracking-wide">
+                                RO Monster & Loot
+                            </h1>
+                            <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border bg-slate-800/80 text-slate-300 border-slate-700">
+                                <i class="fa-solid fa-circle text-[7px] text-slate-400"></i>
+                                กำลังโหลด...
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400">คลังข้อมูลมอนสเตอร์และราคาขยะ (Zeny Database)</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="refreshFromCloud()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="รีเฟรชข้อมูลล่าสุด">
+                        <i class="fa-solid fa-rotate text-sky-400"></i>
+                        <span>รีเฟรช</span>
+                    </button>
+                    <button type="button" onclick="exportData()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="สำรองข้อมูลเป็นไฟล์ JSON">
+                        <i class="fa-solid fa-download text-blue-400"></i>
+                        <span>Export</span>
+                    </button>
+                    <label class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="นำเข้าข้อมูลจากไฟล์ JSON">
+                        <i class="fa-solid fa-upload text-emerald-400"></i>
+                        <span>Import</span>
+                        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                    </label>
+                    <button type="button" onclick="openAddModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/25 border border-blue-400/30 transition flex items-center gap-2 active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>เพิ่ม Monster ใหม่</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+        <!-- Stats Bar -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-blue-500">
+                <div class="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-lg shrink-0">
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium truncate">Monster ทั้งหมด</p>
+                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-monsters">0 <span class="text-xs font-normal text-slate-400">ตัว</span></p>
+                </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-rose-500">
+                <div class="w-11 h-11 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400 text-lg shrink-0">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium truncate">Mini / Boss (MVP)</p>
+                    <p class="text-xl sm:text-2xl font-bold text-rose-300" id="stat-total-bosses">0 <span class="text-xs font-normal text-slate-400">ตัว</span></p>
+                </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-emerald-500">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg shrink-0">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium truncate">รายการขยะที่บันทึก</p>
+                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-items">0 <span class="text-xs font-normal text-slate-400">ชิ้น</span></p>
+                </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-amber-500">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-400 font-medium truncate">ราคา Zeny สูงสุด</p>
+                    <p class="text-xl sm:text-2xl font-bold text-amber-400 truncate" id="stat-max-zeny">0 Z</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monster Type Filter Pill Tabs -->
+        <section class="flex flex-wrap items-center gap-2" id="type-filter-tabs" role="tablist" aria-label="กรองตามประเภทมอนสเตอร์">
+            <button type="button" onclick="setTypeFilter('ALL')" data-type="ALL"
+                class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 bg-blue-600 text-white border-blue-400/50 shadow-lg shadow-blue-600/20">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>All</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-white/20" id="count-ALL">0</span>
+            </button>
+            <button type="button" onclick="setTypeFilter('Normal')" data-type="Normal"
+                class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white">
+                <i class="fa-solid fa-paw text-slate-400"></i>
+                <span>Normal</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-slate-400" id="count-Normal">0</span>
+            </button>
+            <button type="button" onclick="setTypeFilter('Mini Boss')" data-type="Mini Boss"
+                class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-purple-900/30 hover:text-purple-200 hover:border-purple-500/40">
+                <i class="fa-solid fa-star text-purple-400"></i>
+                <span>Mini Boss</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-purple-300" id="count-Mini Boss">0</span>
+            </button>
+            <button type="button" onclick="setTypeFilter('Boss (MVP)')" data-type="Boss (MVP)"
+                class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-amber-900/30 hover:text-amber-200 hover:border-amber-500/40">
+                <i class="fa-solid fa-crown text-amber-400"></i>
+                <span>Boss (MVP)</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300" id="count-Boss (MVP)">0</span>
+            </button>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input
+                    type="text"
+                    id="search-input"
+                    oninput="renderMonsters()"
+                    placeholder="ค้นหาชื่อ Monster หรือชื่อขยะที่ดรอป (เช่น Poring, Jellopy, Bandage)..."
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+                >
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-element" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                    <option value="ALL">All Elements (ทุกธาตุ)</option>
+                    <option value="Neutral">⚪ Neutral (ไร้ธาตุ)</option>
+                    <option value="Water">💧 Water (น้ำ)</option>
+                    <option value="Earth">🌿 Earth (ดิน)</option>
+                    <option value="Fire">🔥 Fire (ไฟ)</option>
+                    <option value="Wind">💨 Wind (ลม)</option>
+                    <option value="Poison">☠️ Poison (พิษ)</option>
+                    <option value="Holy">✨ Holy (ศักดิ์สิทธิ์)</option>
+                    <option value="Shadow">🌑 Shadow (ความมืด)</option>
+                    <option value="Ghost">👻 Ghost (วิญญาณ)</option>
+                    <option value="Undead">💀 Undead (ผีดิบ)</option>
+                </select>
+
+                <select id="filter-race" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                    <option value="ALL">All Races (ทุกเผ่า)</option>
+                    <option value="Formless">Formless (ไร้รูปร่าง)</option>
+                    <option value="Undead">Undead (ผีดิบ)</option>
+                    <option value="Brute">Brute (สัตว์)</option>
+                    <option value="Plant">Plant (พืช)</option>
+                    <option value="Insect">Insect (แมลง)</option>
+                    <option value="Fish">Fish (ปลา)</option>
+                    <option value="Demon">Demon (ปีศาจ)</option>
+                    <option value="Demi-Human">Demi-Human (กึ่งมนุษย์)</option>
+                    <option value="Angel">Angel (เทวดา)</option>
+                    <option value="Dragon">Dragon (มังกร)</option>
+                </select>
+
+                <select id="filter-size" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                    <option value="ALL">All Sizes (ทุกขนาด)</option>
+                    <option value="Small">Small (เล็ก)</option>
+                    <option value="Medium">Medium (กลาง)</option>
+                    <option value="Large">Large (ใหญ่)</option>
+                </select>
+
+                <select id="sort-select" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                    <option value="name-asc">ชื่อ (A → Z)</option>
+                    <option value="name-desc">ชื่อ (Z → A)</option>
+                    <option value="zeny-desc">ราคาขยะ (มาก → น้อย)</option>
+                    <option value="zeny-asc">ราคาขยะ (น้อย → มาก)</option>
+                    <option value="lv-asc">Lv (น้อย → มาก)</option>
+                    <option value="lv-desc">Lv (มาก → น้อย)</option>
+                    <option value="hp-desc">HP (มาก → น้อย)</option>
+                    <option value="baseExp-desc">Base EXP (มาก → น้อย)</option>
+                    <option value="jobExp-desc">Job EXP (มาก → น้อย)</option>
+                </select>
+
+                <button type="button" onclick="resetFilters()" class="px-3 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5" title="ล้างตัวกรองทั้งหมด">
+                    <i class="fa-solid fa-rotate-left text-xs text-slate-400"></i>
+                    <span>รีเซ็ต</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Monster Grid -->
+        <section id="monster-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 text-2xl">
+                <i class="fa-solid fa-ghost"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-white mb-1">ไม่พบข้อมูล Monster</h3>
+            <p class="text-sm text-slate-400 mb-5">ลองเปลี่ยนคำค้นหา เพิ่ม Monster ใหม่ หรือโหลดข้อมูลตัวอย่าง 12 ตัวแรก</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="openAddModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">
+                    + เพิ่ม Monster ใหม่
+                </button>
+                <button type="button" id="seed-defaults-btn" onclick="loadDefaultMonsters()" class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                    โหลดข้อมูลตัวอย่าง (12 ตัว)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Add / Edit Monster Modal -->
+    <div id="monster-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-panel modal-enter w-full max-w-lg rounded-2xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-slate-900/60 border-b border-slate-700/80 flex items-center justify-between">
+                <h2 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-blue-400"></i>
+                    เพิ่ม Monster ใหม่
+                </h2>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="monster-form" onsubmit="handleFormSubmit(event)" class="p-6 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="edit-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ชื่อ Monster <span class="text-red-400">*</span></label>
+                        <input type="text" id="input-name" required placeholder="เช่น Poring, Angeling, Baphomet"
+                            class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ประเภท (Type / Rank)</label>
+                        <select id="input-type" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="Normal">Normal (มอนสเตอร์ทั่วไป)</option>
+                            <option value="Mini Boss">Mini Boss (มินิบอส)</option>
+                            <option value="Boss (MVP)">Boss (MVP)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ธาตุ (Element)</label>
+                        <select id="input-element" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="Neutral">⚪ Neutral (ไร้ธาตุ)</option>
+                            <option value="Water">💧 Water (น้ำ)</option>
+                            <option value="Earth">🌿 Earth (ดิน)</option>
+                            <option value="Fire">🔥 Fire (ไฟ)</option>
+                            <option value="Wind">💨 Wind (ลม)</option>
+                            <option value="Poison">☠️ Poison (พิษ)</option>
+                            <option value="Holy">✨ Holy (ศักดิ์สิทธิ์)</option>
+                            <option value="Shadow">🌑 Shadow (ความมืด)</option>
+                            <option value="Ghost">👻 Ghost (วิญญาณ)</option>
+                            <option value="Undead">💀 Undead (ผีดิบ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">เผ่า (Race)</label>
+                        <select id="input-race" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="Formless">Formless (ไร้รูปร่าง)</option>
+                            <option value="Undead">Undead (ผีดิบ)</option>
+                            <option value="Brute">Brute (สัตว์)</option>
+                            <option value="Plant">Plant (พืช)</option>
+                            <option value="Insect">Insect (แมลง)</option>
+                            <option value="Fish">Fish (ปลา)</option>
+                            <option value="Demon">Demon (ปีศาจ)</option>
+                            <option value="Demi-Human">Demi-Human (กึ่งมนุษย์)</option>
+                            <option value="Angel">Angel (เทวดา)</option>
+                            <option value="Dragon">Dragon (มังกร)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ขนาด (Size)</label>
+                        <select id="input-size" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                            <option value="Small">Small (เล็ก)</option>
+                            <option value="Medium">Medium (กลาง)</option>
+                            <option value="Large">Large (ใหญ่)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Lv</label>
+                        <input type="number" id="input-lv" min="1" value="1" required
+                            class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">HP</label>
+                        <input type="number" id="input-hp" min="1" value="50" required
+                            class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-rose-300 focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Base EXP</label>
+                        <input type="number" id="input-base-exp" min="0" value="0" required
+                            class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-sky-300 focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Job EXP</label>
+                        <input type="number" id="input-job-exp" min="0" value="0" required
+                            class="w-full px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-emerald-300 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-medium text-slate-300">รายการขยะ / ไอเทมที่ดรอป</label>
+                        <button type="button" onclick="addDropRow()" class="text-xs font-medium text-blue-400 hover:text-blue-300 flex items-center gap-1 bg-blue-500/10 px-2.5 py-1 rounded-lg transition">
+                            <i class="fa-solid fa-plus"></i> เพิ่มรายการขยะ
+                        </button>
+                    </div>
+                    <div id="drops-container" class="space-y-2.5"></div>
+                </div>
+            </form>
+
+            <div class="px-6 py-4 bg-slate-900/60 border-t border-slate-700/80 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    ยกเลิก
+                </button>
+                <button type="submit" id="save-submit-btn" form="monster-form" class="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white shadow-lg shadow-blue-600/20 transition">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูล
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Delete Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-panel modal-enter w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl border border-slate-700">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">ยืนยันการลบข้อมูล?</h3>
+            <p class="text-sm text-slate-400 mb-6">คุณต้องการลบ Monster "<span id="delete-target-name" class="text-white font-semibold"></span>" ออกจากรายการใช่หรือไม่?</p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    ยกเลิก
+                </button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white shadow-lg shadow-red-600/20 transition">
+                    ลบเลย
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== ตั้งค่า Supabase ตรงนี้ (วางเฉพาะ Project URL และ Publishable/anon key) =====
+        const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY';
+        // =========================================================================
+
+        const STORAGE_KEY = 'ro_monster_loot_data_v1';
+
+        const isSupabaseConfigured =
+            Boolean(window.supabase) &&
+            SUPABASE_URL.startsWith('https://') &&
+            !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
+            SUPABASE_ANON_KEY.trim().length > 10 &&
+            !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON');
+
+        const supabaseClient = isSupabaseConfigured
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        const DEFAULT_MONSTERS = [
+            { id: 'm-1', name: 'Poring', type: 'Normal', element: 'Water', race: 'Plant', size: 'Medium', lv: 1, hp: 50, baseExp: 2, jobExp: 1, drops: [{ name: 'Jellopy', price: 3 }, { name: 'Empty Bottle', price: 3 }, { name: 'Sticky Mucus', price: 35 }, { name: 'Apple', price: 7 }] },
+            { id: 'm-2', name: 'Lunatic', type: 'Normal', element: 'Neutral', race: 'Brute', size: 'Small', lv: 3, hp: 60, baseExp: 6, jobExp: 2, drops: [{ name: 'Clover', price: 5 }, { name: 'Feather', price: 10 }, { name: 'Carrot', price: 7 }] },
+            { id: 'm-3', name: 'Fabre', type: 'Normal', element: 'Earth', race: 'Insect', size: 'Small', lv: 2, hp: 63, baseExp: 3, jobExp: 2, drops: [{ name: 'Fluff', price: 4 }, { name: 'Clover', price: 5 }, { name: 'Feather', price: 10 }] },
+            { id: 'm-4', name: 'Willow', type: 'Normal', element: 'Earth', race: 'Plant', size: 'Medium', lv: 4, hp: 95, baseExp: 10, jobExp: 7, drops: [{ name: 'Tree Root', price: 6 }, { name: 'Wooden Block', price: 25 }, { name: 'Resin', price: 30 }] },
+            { id: 'm-5', name: 'Rocker', type: 'Normal', element: 'Earth', race: 'Insect', size: 'Medium', lv: 9, hp: 198, baseExp: 21, jobExp: 16, drops: [{ name: "Grasshopper's Leg", price: 18 }, { name: 'Jellopy', price: 3 }, { name: 'Green Herb', price: 5 }] },
+            { id: 'm-6', name: 'Skeleton', type: 'Normal', element: 'Undead', race: 'Undead', size: 'Medium', lv: 11, hp: 234, baseExp: 38, jobExp: 25, drops: [{ name: 'Skel-Bone', price: 116 }, { name: 'Mace', price: 800 }] },
+            { id: 'm-7', name: 'Mummy', type: 'Normal', element: 'Undead', race: 'Undead', size: 'Medium', lv: 37, hp: 5176, baseExp: 1580, jobExp: 880, drops: [{ name: 'Rotten Bandage', price: 175 }, { name: 'Memento', price: 300 }, { name: 'Panacea', price: 250 }] },
+            { id: 'm-8', name: 'Orc Warrior', type: 'Normal', element: 'Earth', race: 'Demi-Human', size: 'Medium', lv: 24, hp: 1400, baseExp: 384, jobExp: 192, drops: [{ name: 'Orcish Voucher', price: 300 }, { name: 'Iron', price: 50 }, { name: 'Red Potion', price: 25 }] },
+            { id: 'm-9', name: 'Angeling', type: 'Mini Boss', element: 'Holy', race: 'Angel', size: 'Medium', lv: 77, hp: 49500, baseExp: 18500, jobExp: 9200, drops: [{ name: 'Jellopy', price: 3 }, { name: 'White Herb', price: 160 }, { name: 'Angel Wing', price: 15000 }] },
+            { id: 'm-10', name: 'Ghostring', type: 'Mini Boss', element: 'Ghost', race: 'Demon', size: 'Medium', lv: 85, hp: 65000, baseExp: 24000, jobExp: 11500, drops: [{ name: 'Fabric', price: 153 }, { name: 'Emperium', price: 1000 }, { name: 'Ghost Bandana', price: 2500 }] },
+            { id: 'm-11', name: 'Baphomet', type: 'Boss (MVP)', element: 'Shadow', race: 'Demon', size: 'Large', lv: 81, hp: 668000, baseExp: 107250, jobExp: 37895, drops: [{ name: 'Evil Horn', price: 420 }, { name: 'Crescent Scythe', price: 50000 }, { name: 'Majestic Goat', price: 100000 }] },
+            { id: 'm-12', name: 'Golden Thief Bug', type: 'Boss (MVP)', element: 'Fire', race: 'Insect', size: 'Large', lv: 64, hp: 126000, baseExp: 40500, jobExp: 18250, drops: [{ name: 'Gold', price: 100000 }, { name: 'Elunium', price: 550 }, { name: 'Golden Gear', price: 10000 }] }
+        ];
+
+        const VALID_TYPES = ['Normal', 'Mini Boss', 'Boss (MVP)'];
+        const VALID_RACES = ['Formless', 'Undead', 'Brute', 'Plant', 'Insect', 'Fish', 'Demon', 'Demi-Human', 'Angel', 'Dragon'];
+        const VALID_SIZES = ['Small', 'Medium', 'Large'];
+
+        const TYPE_STYLES = {
+            'Normal': {
+                icon: 'fa-paw',
+                label: 'Normal',
+                badgeClass: 'bg-slate-700/60 text-slate-200 border-slate-500/40',
+                cardAccent: 'hover:border-blue-500/40',
+                tabActive: 'bg-blue-600 text-white border-blue-400/50 shadow-lg shadow-blue-600/20'
+            },
+            'Mini Boss': {
+                icon: 'fa-star',
+                label: 'Mini Boss',
+                badgeClass: 'bg-purple-500/20 text-purple-200 border-purple-400/50 shadow-sm shadow-purple-500/20',
+                cardAccent: 'border-purple-500/30 hover:border-purple-400/60',
+                tabActive: 'bg-purple-600 text-white border-purple-400/60 shadow-lg shadow-purple-600/25'
+            },
+            'Boss (MVP)': {
+                icon: 'fa-crown',
+                label: 'Boss (MVP)',
+                badgeClass: 'bg-amber-500/20 text-amber-200 border-amber-400/50 shadow-sm shadow-amber-500/20',
+                cardAccent: 'border-amber-500/35 hover:border-amber-400/70',
+                tabActive: 'bg-amber-600 text-white border-amber-400/60 shadow-lg shadow-amber-600/25'
+            }
+        };
+
+        const ELEMENT_STYLES = {
+            Water:   { icon: 'fa-droplet', color: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/30', label: 'Water' },
+            Earth:   { icon: 'fa-leaf', color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', label: 'Earth' },
+            Fire:    { icon: 'fa-fire', color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/30', label: 'Fire' },
+            Wind:    { icon: 'fa-wind', color: 'text-teal-300', bg: 'bg-teal-500/15', border: 'border-teal-500/30', label: 'Wind' },
+            Neutral: { icon: 'fa-circle', color: 'text-slate-300', bg: 'bg-slate-500/20', border: 'border-slate-500/30', label: 'Neutral' },
+            Undead:  { icon: 'fa-skull', color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-500/30', label: 'Undead' },
+            Shadow:  { icon: 'fa-moon', color: 'text-indigo-400', bg: 'bg-indigo-500/15', border: 'border-indigo-500/30', label: 'Shadow' },
+            Holy:    { icon: 'fa-sun', color: 'text-yellow-300', bg: 'bg-yellow-500/15', border: 'border-yellow-500/30', label: 'Holy' },
+            Poison:  { icon: 'fa-biohazard', color: 'text-lime-400', bg: 'bg-lime-500/15', border: 'border-lime-500/30', label: 'Poison' },
+            Ghost:   { icon: 'fa-ghost', color: 'text-fuchsia-300', bg: 'bg-fuchsia-500/15', border: 'border-fuchsia-500/30', label: 'Ghost' }
+        };
+
+        let monsters = [];
+        let monsterToDeleteId = null;
+        let currentTypeFilter = 'ALL';
+
+        function normalizeMonster(m, fallbackId = null) {
+            return {
+                id: m.id ? String(m.id) : (fallbackId || generateId()),
+                name: String(m.name || '').trim(),
+                type: VALID_TYPES.includes(m.type) ? m.type : 'Normal',
+                element: ELEMENT_STYLES[m.element] ? m.element : 'Neutral',
+                race: VALID_RACES.includes(m.race) ? m.race : 'Formless',
+                size: VALID_SIZES.includes(m.size) ? m.size : 'Medium',
+                lv: Number(m.lv) >= 1 ? Math.floor(Number(m.lv)) : 1,
+                hp: Number(m.hp) >= 0 ? Math.floor(Number(m.hp)) : 0,
+                baseExp: Number(m.baseExp) >= 0 ? Math.floor(Number(m.baseExp)) : 0,
+                jobExp: Number(m.jobExp) >= 0 ? Math.floor(Number(m.jobExp)) : 0,
+                drops: Array.isArray(m.drops)
+                    ? m.drops
+                        .filter(d => d && String(d.name || '').trim())
+                        .map(d => ({ name: String(d.name).trim(), price: Math.max(0, Number(d.price) || 0) }))
+                    : []
+            };
+        }
+
+        function toDbRow(m) {
+            return {
+                id: String(m.id),
+                name: m.name,
+                type: m.type,
+                element: m.element,
+                race: m.race,
+                size: m.size,
+                lv: m.lv,
+                hp: m.hp,
+                base_exp: m.baseExp,
+                job_exp: m.jobExp,
+                drops: m.drops
+            };
+        }
+
+        function fromDbRow(row) {
+            return normalizeMonster({
+                id: row.id,
+                name: row.name,
+                type: row.type,
+                element: row.element,
+                race: row.race,
+                size: row.size,
+                lv: row.lv,
+                hp: row.hp,
+                baseExp: row.base_exp,
+                jobExp: row.job_exp,
+                drops: row.drops
+            });
+        }
+
+        function generateId() {
+            return 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        }
+
+        function setDbStatus(mode, text) {
+            const badge = document.getElementById('db-status-badge');
+            if (!badge) return;
+            const styles = {
+                cloud: { wrap: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'text-emerald-400' },
+                local: { wrap: 'bg-amber-500/15 text-amber-300 border-amber-500/30', dot: 'text-amber-400' },
+                loading: { wrap: 'bg-blue-500/15 text-blue-300 border-blue-500/30', dot: 'text-blue-400 animate-pulse' },
+                error: { wrap: 'bg-red-500/15 text-red-300 border-red-500/30', dot: 'text-red-400' }
+            };
+            const st = styles[mode] || styles.local;
+            badge.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.wrap}`;
+            badge.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${st.dot}"></i>${escapeHtml(text)}`;
+        }
+
+        function loadLocalCache() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        monsters = parsed.map((m, idx) => normalizeMonster(m, 'm-local-' + idx));
+                        return true;
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading localStorage:', err);
+            }
+            return false;
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(monsters));
+            } catch (err) {
+                console.error('Error saving localStorage:', err);
+            }
+        }
+
+        async function loadData() {
+            if (supabaseClient) {
+                setDbStatus('loading', 'กำลังเชื่อมต่อ DB...');
+                const { data, error } = await supabaseClient
+                    .from('monsters')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (!error) {
+                    monsters = (data || []).map(fromDbRow);
+                    saveLocalCache();
+                    setDbStatus('cloud', 'Supabase Cloud');
+                    return true;
+                }
+
+                console.error('Supabase load error:', error);
+                setDbStatus('error', 'ต่อ DB ไม่สำเร็จ (Local Cache)');
+                loadLocalCache();
+                showToast('โหลดจาก Supabase ไม่สำเร็จ แสดงข้อมูลสำรองชั่วคราว', 'error');
+                return false;
+            }
+
+            setDbStatus('local', 'Local Mode (ยังไม่เชื่อม DB)');
+            if (!loadLocalCache()) {
+                monsters = DEFAULT_MONSTERS.map(m => normalizeMonster(m));
+                saveLocalCache();
+            }
+            return true;
+        }
+
+        async function refreshFromCloud() {
+            const ok = await loadData();
+            renderMonsters();
+            if (ok && supabaseClient) showToast('ซิงก์ข้อมูลล่าสุดจาก Supabase แล้ว', 'info');
+        }
+
+        async function loadDefaultMonsters() {
+            const defaults = DEFAULT_MONSTERS.map(m => normalizeMonster(m));
+            if (supabaseClient) {
+                setDbStatus('loading', 'กำลังอัปโหลดตัวอย่าง...');
+                const { error } = await supabaseClient
+                    .from('monsters')
+                    .upsert(defaults.map(toDbRow));
+                if (error) {
+                    console.error('Seed error:', error);
+                    setDbStatus('error', 'อัปโหลดตัวอย่างไม่สำเร็จ');
+                    showToast('เพิ่มข้อมูลตัวอย่างลง Supabase ไม่สำเร็จ: ' + error.message, 'error');
+                    return;
+                }
+                await loadData();
+                renderMonsters();
+                showToast('เพิ่มข้อมูลตัวอย่าง 12 ตัวลง Supabase แล้ว', 'success');
+                return;
+            }
+
+            monsters = defaults;
+            saveLocalCache();
+            renderMonsters();
+            showToast('โหลดข้อมูลตัวอย่าง 12 ตัวแล้ว', 'success');
+        }
+
+        async function init() {
+            document.getElementById('monster-grid').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const id = btn.getAttribute('data-id');
+                const action = btn.getAttribute('data-action');
+                if (action === 'edit') openEditModal(id);
+                if (action === 'delete') openConfirmDelete(id);
+            });
+
+            updateTypeTabUI();
+            await loadData();
+            renderMonsters();
+        }
+
+        function setTypeFilter(type) {
+            currentTypeFilter = type;
+            updateTypeTabUI();
+            renderMonsters();
+        }
+
+        function updateTypeTabUI() {
+            document.querySelectorAll('.type-tab').forEach(btn => {
+                const btnType = btn.getAttribute('data-type');
+                const isActive = btnType === currentTypeFilter;
+                const activeClass = btnType === 'ALL'
+                    ? 'bg-blue-600 text-white border-blue-400/50 shadow-lg shadow-blue-600/20'
+                    : (TYPE_STYLES[btnType]?.tabActive || 'bg-blue-600 text-white border-blue-400/50');
+                const inactiveClass = 'bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white';
+                btn.className = `type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 cursor-pointer ${isActive ? activeClass : inactiveClass}`;
+            });
+        }
+
+        function formatZeny(num) {
+            return (Number(num) || 0).toLocaleString('en-US');
+        }
+
+        function getMaxDropPrice(m) {
+            if (!m.drops || m.drops.length === 0) return 0;
+            return Math.max(...m.drops.map(d => Number(d.price) || 0));
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-element').value = 'ALL';
+            document.getElementById('filter-race').value = 'ALL';
+            document.getElementById('filter-size').value = 'ALL';
+            document.getElementById('sort-select').value = 'name-asc';
+            currentTypeFilter = 'ALL';
+            updateTypeTabUI();
+            renderMonsters();
+            showToast('รีเซ็ตตัวกรองทั้งหมดแล้ว', 'info');
+        }
+
+        function updateStats() {
+            const totalMonsters = monsters.length;
+            let countNormal = 0;
+            let countMiniBoss = 0;
+            let countMvp = 0;
+            let totalItems = 0;
+            let maxZeny = 0;
+
+            monsters.forEach(m => {
+                if (m.type === 'Mini Boss') countMiniBoss++;
+                else if (m.type === 'Boss (MVP)') countMvp++;
+                else countNormal++;
+
+                if (Array.isArray(m.drops)) {
+                    totalItems += m.drops.length;
+                    m.drops.forEach(d => {
+                        const p = Number(d.price) || 0;
+                        if (p > maxZeny) maxZeny = p;
+                    });
+                }
+            });
+
+            document.getElementById('stat-total-monsters').innerHTML = `${totalMonsters} <span class="text-xs font-normal text-slate-400">ตัว</span>`;
+            document.getElementById('stat-total-bosses').innerHTML = `${countMiniBoss + countMvp} <span class="text-xs font-normal text-slate-400">(${countMiniBoss} Mini / ${countMvp} MVP)</span>`;
+            document.getElementById('stat-total-items').innerHTML = `${totalItems} <span class="text-xs font-normal text-slate-400">ชิ้น</span>`;
+            document.getElementById('stat-max-zeny').textContent = `${formatZeny(maxZeny)} Z`;
+
+            document.getElementById('count-ALL').textContent = totalMonsters;
+            document.getElementById('count-Normal').textContent = countNormal;
+            document.getElementById('count-Mini Boss').textContent = countMiniBoss;
+            document.getElementById('count-Boss (MVP)').textContent = countMvp;
+        }
+
+        function renderMonsters() {
+            updateStats();
+
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filterEl = document.getElementById('filter-element').value;
+            const filterRace = document.getElementById('filter-race').value;
+            const filterSize = document.getElementById('filter-size').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = monsters.filter(m => {
+                const matchType = (currentTypeFilter === 'ALL' || m.type === currentTypeFilter);
+                const matchElement = (filterEl === 'ALL' || m.element === filterEl);
+                const matchRace = (filterRace === 'ALL' || m.race === filterRace);
+                const matchSize = (filterSize === 'ALL' || m.size === filterSize);
+                const matchName = m.name.toLowerCase().includes(query);
+                const matchDrops = m.drops && m.drops.some(d => d.name.toLowerCase().includes(query));
+                return matchType && matchElement && matchRace && matchSize && (matchName || matchDrops);
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'name-asc') return a.name.localeCompare(b.name, 'th');
+                if (sortBy === 'name-desc') return b.name.localeCompare(a.name, 'th');
+                if (sortBy === 'zeny-desc') return getMaxDropPrice(b) - getMaxDropPrice(a);
+                if (sortBy === 'zeny-asc') return getMaxDropPrice(a) - getMaxDropPrice(b);
+                if (sortBy === 'lv-asc') return (Number(a.lv) || 0) - (Number(b.lv) || 0);
+                if (sortBy === 'lv-desc') return (Number(b.lv) || 0) - (Number(a.lv) || 0);
+                if (sortBy === 'hp-desc') return (Number(b.hp) || 0) - (Number(a.hp) || 0);
+                if (sortBy === 'baseExp-desc') return (Number(b.baseExp) || 0) - (Number(a.baseExp) || 0);
+                if (sortBy === 'jobExp-desc') return (Number(b.jobExp) || 0) - (Number(a.jobExp) || 0);
+                return 0;
+            });
+
+            const grid = document.getElementById('monster-grid');
+            const emptyState = document.getElementById('empty-state');
+            const seedBtn = document.getElementById('seed-defaults-btn');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (seedBtn) seedBtn.classList.toggle('hidden', monsters.length > 0);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(m => {
+                const typeStyle = TYPE_STYLES[m.type] || TYPE_STYLES['Normal'];
+                const elStyle = ELEMENT_STYLES[m.element] || ELEMENT_STYLES.Neutral;
+                const sortedDrops = [...(m.drops || [])].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+
+                const dropsHtml = sortedDrops.length > 0
+                    ? sortedDrops.map(d => {
+                        const isHighlight = query && d.name.toLowerCase().includes(query);
+                        return `
+                            <div class="flex items-center justify-between py-2 px-2.5 rounded-lg ${isHighlight ? 'bg-blue-500/20 border border-blue-500/40' : 'bg-slate-900/50 hover:bg-slate-800/70'} transition">
+                                <span class="text-sm text-slate-200 truncate pr-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-cube text-[10px] text-slate-500"></i>
+                                    ${escapeHtml(d.name)}
+                                </span>
+                                <span class="text-sm font-semibold text-amber-400 whitespace-nowrap">
+                                    ${formatZeny(d.price)} <span class="text-[11px] font-normal text-amber-500/80">Z</span>
+                                </span>
+                            </div>
+                        `;
+                    }).join('')
+                    : `<p class="text-xs text-slate-500 italic py-2 text-center">ยังไม่มีรายการขยะ</p>`;
+
+                const safeId = escapeHtml(m.id);
+                return `
+                    <article class="glass-panel rounded-2xl p-5 flex flex-col justify-between ${typeStyle.cardAccent} hover:bg-[#1a253b]/80 transition-all duration-200 group">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="min-w-0">
+                                    <h3 class="text-lg font-bold text-white truncate group-hover:text-blue-300 transition">${escapeHtml(m.name)}</h3>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${typeStyle.badgeClass}">
+                                            <i class="fa-solid ${typeStyle.icon} text-[9px]"></i>
+                                            ${typeStyle.label}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${elStyle.bg} ${elStyle.color} ${elStyle.border}">
+                                            <i class="fa-solid ${elStyle.icon} text-[9px]"></i>
+                                            ${elStyle.label}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border bg-cyan-500/10 text-cyan-300 border-cyan-500/25">
+                                            ${escapeHtml(m.race)}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border bg-violet-500/10 text-violet-300 border-violet-500/25">
+                                            ${escapeHtml(m.size)}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 opacity-90 sm:opacity-70 group-hover:opacity-100 transition">
+                                    <button type="button" data-action="edit" data-id="${safeId}" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white flex items-center justify-center transition" title="แก้ไข">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button type="button" data-action="delete" data-id="${safeId}" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition" title="ลบ">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1.5 mb-3.5 text-center">
+                                <div class="rounded-lg bg-slate-900/60 border border-slate-700/60 px-2 py-1.5">
+                                    <p class="text-[10px] uppercase tracking-wider text-slate-400">Lv</p>
+                                    <p class="text-xs sm:text-sm font-bold text-white">${formatZeny(m.lv)}</p>
+                                </div>
+                                <div class="rounded-lg bg-slate-900/60 border border-slate-700/60 px-2 py-1.5">
+                                    <p class="text-[10px] uppercase tracking-wider text-slate-400">HP</p>
+                                    <p class="text-xs sm:text-sm font-bold text-rose-300 truncate">${formatZeny(m.hp)}</p>
+                                </div>
+                                <div class="rounded-lg bg-slate-900/60 border border-slate-700/60 px-2 py-1.5">
+                                    <p class="text-[10px] uppercase tracking-wider text-slate-400">Base / Job</p>
+                                    <p class="text-[11px] sm:text-xs font-semibold truncate">
+                                        <span class="text-sky-300">${formatZeny(m.baseExp)}</span>
+                                        <span class="text-slate-500">/</span>
+                                        <span class="text-emerald-300">${formatZeny(m.jobExp)}</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 mb-1 uppercase tracking-wider font-medium">
+                                    <span>รายการขยะ / ไอเทม</span>
+                                    <span>ราคาขาย</span>
+                                </div>
+                                ${dropsHtml}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function openAddModal() {
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-plus-circle text-blue-400"></i> เพิ่ม Monster ใหม่`;
+            document.getElementById('edit-id').value = '';
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-type').value = currentTypeFilter !== 'ALL' ? currentTypeFilter : 'Normal';
+            document.getElementById('input-element').value = 'Neutral';
+            document.getElementById('input-race').value = 'Formless';
+            document.getElementById('input-size').value = 'Medium';
+            document.getElementById('input-lv').value = 1;
+            document.getElementById('input-hp').value = 50;
+            document.getElementById('input-base-exp').value = 0;
+            document.getElementById('input-job-exp').value = 0;
+
+            const container = document.getElementById('drops-container');
+            container.innerHTML = '';
+            addDropRow();
+
+            document.getElementById('monster-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-name').focus(), 100);
+        }
+
+        // รวม openEditModal ให้เหลืออันเดียว โหลดครบทั้ง stats และ drops
+        function openEditModal(id) {
+            const m = monsters.find(x => x.id === id);
+            if (!m) return;
+
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-400"></i> แก้ไขข้อมูล Monster`;
+            document.getElementById('edit-id').value = m.id;
+            document.getElementById('input-name').value = m.name;
+            document.getElementById('input-type').value = m.type;
+            document.getElementById('input-element').value = m.element;
+            document.getElementById('input-race').value = m.race;
+            document.getElementById('input-size').value = m.size;
+            document.getElementById('input-lv').value = m.lv;
+            document.getElementById('input-hp').value = m.hp;
+            document.getElementById('input-base-exp').value = m.baseExp;
+            document.getElementById('input-job-exp').value = m.jobExp;
+
+            const container = document.getElementById('drops-container');
+            container.innerHTML = '';
+            if (m.drops && m.drops.length > 0) {
+                m.drops.forEach(d => addDropRow(d.name, d.price));
+            } else {
+                addDropRow();
+            }
+
+            document.getElementById('monster-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-name').focus(), 100);
+        }
+
+        function closeModal() {
+            document.getElementById('monster-modal').classList.add('hidden');
+        }
+
+        function addDropRow(name = '', price = '') {
+            const container = document.getElementById('drops-container');
+            const row = document.createElement('div');
+            row.className = 'drop-row flex items-center gap-2';
+            row.innerHTML = `
+                <input type="text" placeholder="ชื่อขยะ (เช่น Jellopy)" value="${escapeHtml(name)}" required
+                    class="drop-name flex-1 min-w-0 px-3 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                <div class="relative w-28 sm:w-32">
+                    <input type="number" placeholder="ราคา" min="0" value="${price}" required
+                        class="drop-price w-full pl-3 pr-7 py-2 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-amber-400 font-semibold focus:outline-none focus:border-amber-500">
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">Z</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 flex items-center justify-center transition" title="ลบแถวนี้">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('save-submit-btn');
+            const existingId = document.getElementById('edit-id').value;
+
+            const dropRows = document.querySelectorAll('.drop-row');
+            const drops = [];
+            dropRows.forEach(row => {
+                const dName = row.querySelector('.drop-name').value.trim();
+                const dPrice = Math.max(0, Number(row.querySelector('.drop-price').value) || 0);
+                if (dName) drops.push({ name: dName, price: dPrice });
+            });
+
+            const monsterObj = normalizeMonster({
+                id: existingId || generateId(),
+                name: document.getElementById('input-name').value.trim(),
+                type: document.getElementById('input-type').value,
+                element: document.getElementById('input-element').value,
+                race: document.getElementById('input-race').value,
+                size: document.getElementById('input-size').value,
+                lv: Number(document.getElementById('input-lv').value) || 1,
+                hp: Number(document.getElementById('input-hp').value) || 0,
+                baseExp: Number(document.getElementById('input-base-exp').value) || 0,
+                jobExp: Number(document.getElementById('input-job-exp').value) || 0,
+                drops
+            });
+
+            submitBtn.disabled = true;
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient
+                        .from('monsters')
+                        .upsert(toDbRow(monsterObj));
+                    if (error) {
+                        console.error('Supabase save error:', error);
+                        showToast('บันทึกขึ้น Supabase ไม่สำเร็จ: ' + error.message, 'error');
+                        return;
+                    }
+                    setDbStatus('cloud', 'Supabase Cloud');
+                }
+
+                if (existingId) {
+                    const index = monsters.findIndex(x => x.id === existingId);
+                    if (index !== -1) monsters[index] = monsterObj;
+                    else monsters.unshift(monsterObj);
+                    showToast(`อัปเดต "${monsterObj.name}" เรียบร้อยแล้ว`, 'success');
+                } else {
+                    monsters.unshift(monsterObj);
+                    showToast(`เพิ่ม "${monsterObj.name}" เรียบร้อยแล้ว`, 'success');
+                }
+
+                saveLocalCache();
+                renderMonsters();
+                closeModal();
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function openConfirmDelete(id) {
+            const m = monsters.find(x => x.id === id);
+            if (!m) return;
+
+            monsterToDeleteId = m.id;
+            document.getElementById('delete-target-name').textContent = m.name;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+
+            const deleteBtn = document.getElementById('confirm-delete-btn');
+            deleteBtn.onclick = async () => {
+                deleteBtn.disabled = true;
+                try {
+                    if (supabaseClient) {
+                        const { error } = await supabaseClient
+                            .from('monsters')
+                            .delete()
+                            .eq('id', monsterToDeleteId);
+                        if (error) {
+                            console.error('Supabase delete error:', error);
+                            showToast('ลบบน Supabase ไม่สำเร็จ: ' + error.message, 'error');
+                            return;
+                        }
+                        setDbStatus('cloud', 'Supabase Cloud');
+                    }
+
+                    monsters = monsters.filter(x => x.id !== monsterToDeleteId);
+                    saveLocalCache();
+                    renderMonsters();
+                    closeConfirmModal();
+                    showToast(`ลบ "${m.name}" เรียบร้อยแล้ว`, 'info');
+                } finally {
+                    deleteBtn.disabled = false;
+                }
+            };
+        }
+
+        function closeConfirmModal() {
+            monsterToDeleteId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(monsters, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.download = `ro-monsters-loot-${dateStr}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ส่งออกไฟล์ JSON สำเร็จ!', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Invalid format');
+                    const normalized = imported
+                        .filter(x => x && String(x.name || '').trim())
+                        .map((m, idx) => normalizeMonster(m, 'm-imp-' + Date.now() + '-' + idx));
+
+                    if (supabaseClient) {
+                        const rows = normalized.map(toDbRow);
+                        for (let i = 0; i < rows.length; i += 100) {
+                            const chunk = rows.slice(i, i + 100);
+                            const { error } = await supabaseClient.from('monsters').upsert(chunk);
+                            if (error) throw error;
+                        }
+                        await loadData();
+                        renderMonsters();
+                        showToast(`นำเข้า ${normalized.length} Monster ขึ้น Supabase สำเร็จ!`, 'success');
+                    } else {
+                        monsters = normalized;
+                        saveLocalCache();
+                        renderMonsters();
+                        showToast(`นำเข้าข้อมูล ${monsters.length} Monster สำเร็จ!`, 'success');
+                    }
+                } catch (err) {
+                    console.error('Import error:', err);
+                    showToast('นำเข้าไม่สำเร็จ: ตรวจสอบไฟล์ JSON หรือสิทธิ์ Supabase', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-900/90 border-emerald-500/50 text-emerald-100',
+                error: 'bg-red-900/90 border-red-500/50 text-red-100',
+                info: 'bg-slate-800/90 border-blue-500/50 text-blue-100'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-circle-info text-blue-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium backdrop-blur-md transition-all duration-300 translate-y-4 opacity-0 ${styles[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
