@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="th" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,9 @@
     <!-- Google Fonts: Prompt & Noto Sans Thai -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -43,27 +46,52 @@
             background-color: #0b0f19;
             color: #e2e8f0;
             background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
-                              radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.06), transparent 25%);
+                radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.06), transparent 25%);
             min-height: 100vh;
         }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0b0f19; }
-        ::-webkit-scrollbar-thumb { background: #23304c; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #23304c;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
         .glass-panel {
             background: rgba(19, 27, 44, 0.85);
             backdrop-filter: blur(12px);
             border: 1px solid #23304c;
         }
+
         .modal-enter {
             animation: modalFadeIn 0.2s ease-out forwards;
         }
+
         @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.95) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
         }
     </style>
 </head>
+
 <body class="font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200 pb-16">
 
     <!-- Toast Notification Container -->
@@ -74,15 +102,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 border border-blue-400/30">
+                    <div
+                        class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 border border-blue-400/30">
                         <i class="fa-solid fa-dragon text-xl text-white"></i>
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-amber-200 bg-clip-text text-transparent tracking-wide">
+                            <h1
+                                class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-amber-200 bg-clip-text text-transparent tracking-wide">
                                 RO Monster & Loot
                             </h1>
-                            <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border bg-slate-800/80 text-slate-300 border-slate-700">
+                            <span id="db-status-badge"
+                                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border bg-slate-800/80 text-slate-300 border-slate-700">
                                 <i class="fa-solid fa-circle text-[7px] text-slate-400"></i>
                                 กำลังโหลด...
                             </span>
@@ -92,20 +123,27 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="refreshFromCloud()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="รีเฟรชข้อมูลล่าสุด">
+                    <button type="button" onclick="refreshFromCloud()"
+                        class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5"
+                        title="รีเฟรชข้อมูลล่าสุด">
                         <i class="fa-solid fa-rotate text-sky-400"></i>
                         <span>รีเฟรช</span>
                     </button>
-                    <button type="button" onclick="exportData()" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="สำรองข้อมูลเป็นไฟล์ JSON">
+                    <button type="button" onclick="exportData()"
+                        class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5"
+                        title="สำรองข้อมูลเป็นไฟล์ JSON">
                         <i class="fa-solid fa-download text-blue-400"></i>
                         <span>Export</span>
                     </button>
-                    <label class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="นำเข้าข้อมูลจากไฟล์ JSON">
+                    <label
+                        class="px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+                        title="นำเข้าข้อมูลจากไฟล์ JSON">
                         <i class="fa-solid fa-upload text-emerald-400"></i>
                         <span>Import</span>
                         <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
                     </label>
-                    <button type="button" onclick="openAddModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/25 border border-blue-400/30 transition flex items-center gap-2 active:scale-95">
+                    <button type="button" onclick="openAddModal()"
+                        class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/25 border border-blue-400/30 transition flex items-center gap-2 active:scale-95">
                         <i class="fa-solid fa-plus"></i>
                         <span>เพิ่ม Monster ใหม่</span>
                     </button>
@@ -119,34 +157,41 @@
         <!-- Stats Bar -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-blue-500">
-                <div class="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-lg shrink-0">
+                <div
+                    class="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 text-lg shrink-0">
                     <i class="fa-solid fa-paw"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="text-xs text-slate-400 font-medium truncate">Monster ทั้งหมด</p>
-                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-monsters">0 <span class="text-xs font-normal text-slate-400">ตัว</span></p>
+                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-monsters">0 <span
+                            class="text-xs font-normal text-slate-400">ตัว</span></p>
                 </div>
             </div>
             <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-rose-500">
-                <div class="w-11 h-11 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400 text-lg shrink-0">
+                <div
+                    class="w-11 h-11 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400 text-lg shrink-0">
                     <i class="fa-solid fa-crown"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="text-xs text-slate-400 font-medium truncate">Mini / Boss (MVP)</p>
-                    <p class="text-xl sm:text-2xl font-bold text-rose-300" id="stat-total-bosses">0 <span class="text-xs font-normal text-slate-400">ตัว</span></p>
+                    <p class="text-xl sm:text-2xl font-bold text-rose-300" id="stat-total-bosses">0 <span
+                            class="text-xs font-normal text-slate-400">ตัว</span></p>
                 </div>
             </div>
             <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-emerald-500">
-                <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg shrink-0">
+                <div
+                    class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg shrink-0">
                     <i class="fa-solid fa-box-open"></i>
                 </div>
                 <div class="min-w-0">
                     <p class="text-xs text-slate-400 font-medium truncate">รายการขยะที่บันทึก</p>
-                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-items">0 <span class="text-xs font-normal text-slate-400">ชิ้น</span></p>
+                    <p class="text-xl sm:text-2xl font-bold text-white" id="stat-total-items">0 <span
+                            class="text-xs font-normal text-slate-400">ชิ้น</span></p>
                 </div>
             </div>
             <div class="glass-panel rounded-2xl p-4 flex items-center gap-3.5 border-l-4 border-l-amber-500">
-                <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                <div
+                    class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400 text-lg shrink-0">
                     <i class="fa-solid fa-coins"></i>
                 </div>
                 <div class="min-w-0">
@@ -157,7 +202,8 @@
         </section>
 
         <!-- Monster Type Filter Pill Tabs -->
-        <section class="flex flex-wrap items-center gap-2" id="type-filter-tabs" role="tablist" aria-label="กรองตามประเภทมอนสเตอร์">
+        <section class="flex flex-wrap items-center gap-2" id="type-filter-tabs" role="tablist"
+            aria-label="กรองตามประเภทมอนสเตอร์">
             <button type="button" onclick="setTypeFilter('ALL')" data-type="ALL"
                 class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-2 bg-blue-600 text-white border-blue-400/50 shadow-lg shadow-blue-600/20">
                 <i class="fa-solid fa-layer-group"></i>
@@ -168,37 +214,38 @@
                 class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white">
                 <i class="fa-solid fa-paw text-slate-400"></i>
                 <span>Normal</span>
-                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-slate-400" id="count-Normal">0</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-slate-400"
+                    id="count-Normal">0</span>
             </button>
             <button type="button" onclick="setTypeFilter('Mini Boss')" data-type="Mini Boss"
                 class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-purple-900/30 hover:text-purple-200 hover:border-purple-500/40">
                 <i class="fa-solid fa-star text-purple-400"></i>
                 <span>Mini Boss</span>
-                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-purple-300" id="count-Mini Boss">0</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-purple-300"
+                    id="count-Mini Boss">0</span>
             </button>
             <button type="button" onclick="setTypeFilter('Boss (MVP)')" data-type="Boss (MVP)"
                 class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition flex items-center gap-2 bg-slate-900/70 text-slate-300 border-slate-700 hover:bg-amber-900/30 hover:text-amber-200 hover:border-amber-500/40">
                 <i class="fa-solid fa-crown text-amber-400"></i>
                 <span>Boss (MVP)</span>
-                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300" id="count-Boss (MVP)">0</span>
+                <span class="tab-count px-1.5 py-0.5 text-[10px] rounded-md bg-slate-800 text-amber-300"
+                    id="count-Boss (MVP)">0</span>
             </button>
         </section>
 
         <!-- Search & Filter Bar -->
-        <section class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <section
+            class="glass-panel rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div class="relative flex-1">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input
-                    type="text"
-                    id="search-input"
-                    oninput="renderMonsters()"
+                <input type="text" id="search-input" oninput="renderMonsters()"
                     placeholder="ค้นหาชื่อ Monster หรือชื่อขยะที่ดรอป (เช่น Poring, Jellopy, Bandage)..."
-                    class="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
-                >
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <select id="filter-element" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                <select id="filter-element" onchange="renderMonsters()"
+                    class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
                     <option value="ALL">All Elements (ทุกธาตุ)</option>
                     <option value="Neutral">⚪ Neutral (ไร้ธาตุ)</option>
                     <option value="Water">💧 Water (น้ำ)</option>
@@ -212,7 +259,8 @@
                     <option value="Undead">💀 Undead (ผีดิบ)</option>
                 </select>
 
-                <select id="filter-race" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                <select id="filter-race" onchange="renderMonsters()"
+                    class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
                     <option value="ALL">All Races (ทุกเผ่า)</option>
                     <option value="Formless">Formless (ไร้รูปร่าง)</option>
                     <option value="Undead">Undead (ผีดิบ)</option>
@@ -226,14 +274,16 @@
                     <option value="Dragon">Dragon (มังกร)</option>
                 </select>
 
-                <select id="filter-size" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                <select id="filter-size" onchange="renderMonsters()"
+                    class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
                     <option value="ALL">All Sizes (ทุกขนาด)</option>
                     <option value="Small">Small (เล็ก)</option>
                     <option value="Medium">Medium (กลาง)</option>
                     <option value="Large">Large (ใหญ่)</option>
                 </select>
 
-                <select id="sort-select" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                <select id="sort-select" onchange="renderMonsters()"
+                    class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
                     <option value="name-asc">ชื่อ (A → Z)</option>
                     <option value="name-desc">ชื่อ (Z → A)</option>
                     <option value="zeny-desc">ราคาขยะ (มาก → น้อย)</option>
@@ -245,7 +295,9 @@
                     <option value="jobExp-desc">Job EXP (มาก → น้อย)</option>
                 </select>
 
-                <button type="button" onclick="resetFilters()" class="px-3 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5" title="ล้างตัวกรองทั้งหมด">
+                <button type="button" onclick="resetFilters()"
+                    class="px-3 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5"
+                    title="ล้างตัวกรองทั้งหมด">
                     <i class="fa-solid fa-rotate-left text-xs text-slate-400"></i>
                     <span>รีเซ็ต</span>
                 </button>
@@ -257,16 +309,20 @@
 
         <!-- Empty State -->
         <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 text-2xl">
+            <div
+                class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-800 flex items-center justify-center text-slate-500 text-2xl">
                 <i class="fa-solid fa-ghost"></i>
             </div>
             <h3 class="text-lg font-semibold text-white mb-1">ไม่พบข้อมูล Monster</h3>
-            <p class="text-sm text-slate-400 mb-5">ลองเปลี่ยนคำค้นหา เพิ่ม Monster ใหม่ หรือโหลดข้อมูลตัวอย่าง 12 ตัวแรก</p>
+            <p class="text-sm text-slate-400 mb-5">ลองเปลี่ยนคำค้นหา เพิ่ม Monster ใหม่ หรือโหลดข้อมูลตัวอย่าง 12 ตัวแรก
+            </p>
             <div class="flex flex-wrap items-center justify-center gap-3">
-                <button type="button" onclick="openAddModal()" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">
+                <button type="button" onclick="openAddModal()"
+                    class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">
                     + เพิ่ม Monster ใหม่
                 </button>
-                <button type="button" id="seed-defaults-btn" onclick="loadDefaultMonsters()" class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                <button type="button" id="seed-defaults-btn" onclick="loadDefaultMonsters()"
+                    class="px-4 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
                     โหลดข้อมูลตัวอย่าง (12 ตัว)
                 </button>
             </div>
@@ -275,14 +331,17 @@
     </main>
 
     <!-- Add / Edit Monster Modal -->
-    <div id="monster-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="glass-panel modal-enter w-full max-w-lg rounded-2xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
+    <div id="monster-modal"
+        class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div
+            class="glass-panel modal-enter w-full max-w-lg rounded-2xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col max-h-[90vh]">
             <div class="px-6 py-4 bg-slate-900/60 border-b border-slate-700/80 flex items-center justify-between">
                 <h2 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-plus-circle text-blue-400"></i>
                     เพิ่ม Monster ใหม่
                 </h2>
-                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <button type="button" onclick="closeModal()"
+                    class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -292,13 +351,15 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ชื่อ Monster <span class="text-red-400">*</span></label>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">ชื่อ Monster <span
+                                class="text-red-400">*</span></label>
                         <input type="text" id="input-name" required placeholder="เช่น Poring, Angeling, Baphomet"
                             class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1.5">ประเภท (Type / Rank)</label>
-                        <select id="input-type" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                        <select id="input-type"
+                            class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
                             <option value="Normal">Normal (มอนสเตอร์ทั่วไป)</option>
                             <option value="Mini Boss">Mini Boss (มินิบอส)</option>
                             <option value="Boss (MVP)">Boss (MVP)</option>
@@ -306,7 +367,8 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1.5">ธาตุ (Element)</label>
-                        <select id="input-element" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                        <select id="input-element"
+                            class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
                             <option value="Neutral">⚪ Neutral (ไร้ธาตุ)</option>
                             <option value="Water">💧 Water (น้ำ)</option>
                             <option value="Earth">🌿 Earth (ดิน)</option>
@@ -321,7 +383,8 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1.5">เผ่า (Race)</label>
-                        <select id="input-race" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                        <select id="input-race"
+                            class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
                             <option value="Formless">Formless (ไร้รูปร่าง)</option>
                             <option value="Undead">Undead (ผีดิบ)</option>
                             <option value="Brute">Brute (สัตว์)</option>
@@ -336,7 +399,8 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1.5">ขนาด (Size)</label>
-                        <select id="input-size" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+                        <select id="input-size"
+                            class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
                             <option value="Small">Small (เล็ก)</option>
                             <option value="Medium">Medium (กลาง)</option>
                             <option value="Large">Large (ใหญ่)</option>
@@ -370,7 +434,8 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="block text-xs font-medium text-slate-300">รายการขยะ / ไอเทมที่ดรอป</label>
-                        <button type="button" onclick="addDropRow()" class="text-xs font-medium text-blue-400 hover:text-blue-300 flex items-center gap-1 bg-blue-500/10 px-2.5 py-1 rounded-lg transition">
+                        <button type="button" onclick="addDropRow()"
+                            class="text-xs font-medium text-blue-400 hover:text-blue-300 flex items-center gap-1 bg-blue-500/10 px-2.5 py-1 rounded-lg transition">
                             <i class="fa-solid fa-plus"></i> เพิ่มรายการขยะ
                         </button>
                     </div>
@@ -379,10 +444,12 @@
             </form>
 
             <div class="px-6 py-4 bg-slate-900/60 border-t border-slate-700/80 flex items-center justify-end gap-3">
-                <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                <button type="button" onclick="closeModal()"
+                    class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
                     ยกเลิก
                 </button>
-                <button type="submit" id="save-submit-btn" form="monster-form" class="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white shadow-lg shadow-blue-600/20 transition">
+                <button type="submit" id="save-submit-btn" form="monster-form"
+                    class="px-5 py-2 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white shadow-lg shadow-blue-600/20 transition">
                     <i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกข้อมูล
                 </button>
             </div>
@@ -390,18 +457,24 @@
     </div>
 
     <!-- Custom Confirm Delete Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="glass-panel modal-enter w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl border border-slate-700">
-            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center text-xl">
+    <div id="confirm-modal"
+        class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div
+            class="glass-panel modal-enter w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl border border-slate-700">
+            <div
+                class="w-12 h-12 mx-auto mb-4 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-trash-can"></i>
             </div>
             <h3 class="text-lg font-bold text-white mb-2">ยืนยันการลบข้อมูล?</h3>
-            <p class="text-sm text-slate-400 mb-6">คุณต้องการลบ Monster "<span id="delete-target-name" class="text-white font-semibold"></span>" ออกจากรายการใช่หรือไม่?</p>
+            <p class="text-sm text-slate-400 mb-6">คุณต้องการลบ Monster "<span id="delete-target-name"
+                    class="text-white font-semibold"></span>" ออกจากรายการใช่หรือไม่?</p>
             <div class="flex items-center justify-center gap-3">
-                <button type="button" onclick="closeConfirmModal()" class="flex-1 px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="flex-1 px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
                     ยกเลิก
                 </button>
-                <button type="button" id="confirm-delete-btn" class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white shadow-lg shadow-red-600/20 transition">
+                <button type="button" id="confirm-delete-btn"
+                    class="flex-1 px-4 py-2 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white shadow-lg shadow-red-600/20 transition">
                     ลบเลย
                 </button>
             </div>
@@ -410,8 +483,8 @@
 
     <script>
         // ===== ตั้งค่า Supabase ตรงนี้ (วางเฉพาะ Project URL และ Publishable/anon key) =====
-        const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY';
+        const SUPABASE_URL = 'https://dgueguepbvfmynyosyvt.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRndWVndWVwYnZmbXlueW9zeXZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3MzMwNTcsImV4cCI6MjExNDMwOTA1N30.w9YoMpUz8d1af6ppbAE1mxQuRAOedJvfRKoW1uhQBg0';
         // =========================================================================
 
         const STORAGE_KEY = 'ro_monster_loot_data_v1';
@@ -471,16 +544,16 @@
         };
 
         const ELEMENT_STYLES = {
-            Water:   { icon: 'fa-droplet', color: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/30', label: 'Water' },
-            Earth:   { icon: 'fa-leaf', color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', label: 'Earth' },
-            Fire:    { icon: 'fa-fire', color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/30', label: 'Fire' },
-            Wind:    { icon: 'fa-wind', color: 'text-teal-300', bg: 'bg-teal-500/15', border: 'border-teal-500/30', label: 'Wind' },
+            Water: { icon: 'fa-droplet', color: 'text-sky-400', bg: 'bg-sky-500/15', border: 'border-sky-500/30', label: 'Water' },
+            Earth: { icon: 'fa-leaf', color: 'text-emerald-400', bg: 'bg-emerald-500/15', border: 'border-emerald-500/30', label: 'Earth' },
+            Fire: { icon: 'fa-fire', color: 'text-orange-400', bg: 'bg-orange-500/15', border: 'border-orange-500/30', label: 'Fire' },
+            Wind: { icon: 'fa-wind', color: 'text-teal-300', bg: 'bg-teal-500/15', border: 'border-teal-500/30', label: 'Wind' },
             Neutral: { icon: 'fa-circle', color: 'text-slate-300', bg: 'bg-slate-500/20', border: 'border-slate-500/30', label: 'Neutral' },
-            Undead:  { icon: 'fa-skull', color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-500/30', label: 'Undead' },
-            Shadow:  { icon: 'fa-moon', color: 'text-indigo-400', bg: 'bg-indigo-500/15', border: 'border-indigo-500/30', label: 'Shadow' },
-            Holy:    { icon: 'fa-sun', color: 'text-yellow-300', bg: 'bg-yellow-500/15', border: 'border-yellow-500/30', label: 'Holy' },
-            Poison:  { icon: 'fa-biohazard', color: 'text-lime-400', bg: 'bg-lime-500/15', border: 'border-lime-500/30', label: 'Poison' },
-            Ghost:   { icon: 'fa-ghost', color: 'text-fuchsia-300', bg: 'bg-fuchsia-500/15', border: 'border-fuchsia-500/30', label: 'Ghost' }
+            Undead: { icon: 'fa-skull', color: 'text-purple-400', bg: 'bg-purple-500/15', border: 'border-purple-500/30', label: 'Undead' },
+            Shadow: { icon: 'fa-moon', color: 'text-indigo-400', bg: 'bg-indigo-500/15', border: 'border-indigo-500/30', label: 'Shadow' },
+            Holy: { icon: 'fa-sun', color: 'text-yellow-300', bg: 'bg-yellow-500/15', border: 'border-yellow-500/30', label: 'Holy' },
+            Poison: { icon: 'fa-biohazard', color: 'text-lime-400', bg: 'bg-lime-500/15', border: 'border-lime-500/30', label: 'Poison' },
+            Ghost: { icon: 'fa-ghost', color: 'text-fuchsia-300', bg: 'bg-fuchsia-500/15', border: 'border-fuchsia-500/30', label: 'Ghost' }
         };
 
         let monsters = [];
@@ -1122,4 +1195,5 @@
         window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
+
 </html>
