@@ -282,6 +282,12 @@
                     <option value="Large">Large (ใหญ่)</option>
                 </select>
 
+                <select id="filter-aggression" onchange="renderMonsters()" class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
+                    <option value="ALL">All Behavior (ทุกพฤติกรรม)</option>
+                    <option value="Not aggressive">🛡️ Not aggressive (ไม่โจมตีก่อน)</option>
+                    <option value="Aggressive">⚡ Aggressive (โจมตีก่อน)</option>
+                </select>
+                
                 <select id="sort-select" onchange="renderMonsters()"
                     class="px-3 py-2.5 bg-slate-900/80 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer flex-1 sm:flex-none">
                     <option value="name-asc">ชื่อ (A → Z)</option>
